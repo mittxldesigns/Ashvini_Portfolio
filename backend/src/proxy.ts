@@ -1,4 +1,5 @@
 import { Content, published, RecordValue } from "./content";
+import { cachedPage, Defer } from "./edge";
 import { getSeoForPath, getStructuredData } from "../../src/data/seo.js";
 
 const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g,(char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
@@ -7,8 +8,25 @@ const routes = ["/","/portfolio","/about","/editorial","/sketches"];
 function entries(content: Content, pathname: string) {
   return pathname === "/editorial" ? content.editorial : pathname === "/sketches" ? content.sketches : content.projects;
 }
+/** Every cached address that shows published content. */
+export const pagePaths = (content: Content) => [...routes,"/sitemap.xml","/llms.txt",...content.projects.map((project) => `/portfolio/${project.id}`)];
+/**
+ * A page carries only the galleries it shows. The editorial archive alone is most of the
+ * document, so other pages list it as deferred and the app fetches it when it is needed.
+ */
+export function pageContent(content: Content, pathname: string) {
+  const deferred = (["editorial","sketches"] as const).filter((group) => pathname !== `/${group}`);
+  return {...content,...Object.fromEntries(deferred.map((group) => [group,[]])),deferred};
+}
 const routeSeo = (content: Content, pathname: string, siteUrl?: string) => getSeoForPath(pathname,{...content,siteUrl});
+const localName = (value: unknown) => String(value ?? "").trim().split(/\s+/)[0] || "me";
+/** Same markup and classes as the app's first screen, so nothing jumps when it takes over. */
+function homeShell(content: Content) {
+  const profile = content.profile;
+  return `<div class="boot-shell" style="position: relative; width: 100%; min-height: 100vh"><div class="home-container"><div class="home-content"><h1>${escape(profile.name)}</h1><p>${escape(profile.tagline)}</p><div class="home-track"><a class="cta" href="/portfolio">3D &amp; Web3D work</a><a class="cta cta-outline" href="/editorial">Social &amp; editorial work</a><a class="cta cta-outline cta-paper" href="/sketches">Sketchbook</a></div><p class="home-cred">${escape(profile.homeCred)}</p>${profile.contraUrl ? `<a class="home-contact" href="${escape(profile.contraUrl)}">Start a project <span aria-hidden="true">↗</span></a>` : ""}<nav class="home-browse" aria-label="About"><a href="/about">About ${escape(localName(profile.name))} →</a></nav></div></div><p class="para position-1">${escape(profile.homeDescription)}</p></div>`;
+}
 function shell(content: Content, pathname: string) {
+  if (pathname === "/") return homeShell(content);
   const profile = content.profile;
   const item = pathname.startsWith("/portfolio/") ? content.projects.find((project) => String(project.id) === pathname.split("/")[2]) : undefined;
   let body = "";
@@ -38,11 +56,35 @@ function shell(content: Content, pathname: string) {
   }
   return `<main class="seo-shell"><nav><a href="/">Home</a> <a href="/portfolio">3D work</a> <a href="/about">About</a> <a href="/editorial">Editorial</a> <a href="/sketches">Sketches</a></nav>${body}<noscript>This portfolio also includes an interactive view when JavaScript is enabled.</noscript></main>`;
 }
-export async function proxy(env: Env, request: Request) {
+const projectPath = /^\/portfolio\/\d+\/?$/;
+const publicPage = (pathname: string) => routes.includes(pathname) || projectPath.test(pathname);
+const generated = ["/sitemap.xml","/llms.txt"];
+export async function proxy(env: Env, request: Request, defer?: Defer): Promise<Response> {
+  const pathname = new URL(request.url).pathname;
+  if (request.method !== "GET" || (!publicPage(pathname) && !generated.includes(pathname))) return render(env,request);
+  // Pages are the same for everyone: visitor headers never reach the stored copy.
+  return cachedPage(env,defer,pathname,() => render(env,new Request(`${env.SITE_ORIGIN}${pathname}`,{headers:{Accept:"text/html"}})));
+}
+function fromPages(env: Env, request: Request, incoming: URL, admin: boolean) {
+  const target = new URL(env.PAGES_ORIGIN);
+  // Projects added in the editor have no file of their own on Pages; all projects share one template.
+  target.pathname = admin ? "/" : projectPath.test(incoming.pathname) ? "/portfolio/1" : incoming.pathname;
+  target.search = admin ? "" : incoming.search;
+  const headers = new Headers(request.headers);
+  headers.delete("Cookie"); headers.delete("Authorization"); headers.delete("X-CSRF-Token"); headers.delete("X-Setup-Token"); headers.delete("Host");
+  return fetch(new Request(target,{method:request.method,headers,redirect:"manual"}));
+}
+async function render(env: Env, request: Request): Promise<Response> {
   const incoming = new URL(request.url);
   const admin = incoming.pathname === "/admin" || incoming.pathname.startsWith("/admin/");
-  const needsSnapshot = routes.includes(incoming.pathname) || /^\/portfolio\/\d+\/?$/.test(incoming.pathname) || ["/sitemap.xml","/llms.txt"].includes(incoming.pathname);
-  const snapshot = needsSnapshot ? await published(env) : null;
+  const page = publicPage(incoming.pathname), special = generated.includes(incoming.pathname);
+  // The database and the page template are independent, so wait for both at once.
+  const snapshotRequest = page || special ? published(env) : Promise.resolve(null);
+  const upstream = special ? null : fromPages(env,request,incoming,admin);
+  upstream?.catch(() => undefined);
+  let outage = false;
+  // If the database is unreachable, the site built into Pages is still a complete portfolio.
+  const snapshot = await snapshotRequest.catch(() => { outage = true; console.error(JSON.stringify({event:"published_content_unavailable"})); return null; });
   if (snapshot && incoming.pathname === "/sitemap.xml") {
     const paths = [...routes,...snapshot.projects.filter((entry) => !entry.nsfw).map((entry) => `/portfolio/${entry.id}`)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>${escape(env.SITE_ORIGIN+path)}</loc></url>`).join("")}</urlset>`,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"no-cache"}});
@@ -51,15 +93,14 @@ export async function proxy(env: Env, request: Request) {
     const text = `# ${snapshot.profile.name}\n\n${snapshot.profile.homeDescription || ""}\n\n## Pages\n${routes.map((path) => `- [${path === "/" ? "Home" : path.slice(1)}](${env.SITE_ORIGIN}${path})`).join("\n")}\n\n## 3D projects\n${snapshot.projects.filter((entry) => !entry.nsfw).map((entry) => `- [${entry.title}](${env.SITE_ORIGIN}/portfolio/${entry.id}): ${entry.description || ""}`).join("\n")}\n`;
     return new Response(text,{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-cache"}});
   }
-  const target = new URL(env.PAGES_ORIGIN);
-  target.pathname = admin ? "/" : incoming.pathname;
-  target.search = admin ? "" : incoming.search;
-  const headers = new Headers(request.headers);
-  headers.delete("Cookie"); headers.delete("Authorization"); headers.delete("X-CSRF-Token"); headers.delete("X-Setup-Token"); headers.delete("Host");
-  let response = await fetch(new Request(target,{method:request.method,headers,redirect:"manual"}));
+  let response = await (upstream ?? fromPages(env,request,incoming,admin));
   if (response.headers.has("Set-Cookie")) {
     const cleanHeaders = new Headers(response.headers); cleanHeaders.delete("Set-Cookie");
     response = new Response(response.body,{status:response.status,headers:cleanHeaders});
+  }
+  if (outage) {
+    const fallbackHeaders = new Headers(response.headers); fallbackHeaders.set("Cache-Control","no-store");
+    return new Response(response.body,{status:response.status,headers:fallbackHeaders});
   }
   if (admin) {
     const protectedHeaders = new Headers(response.headers);
@@ -75,12 +116,12 @@ export async function proxy(env: Env, request: Request) {
       .on('title,link[rel="canonical"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"],#portfolio-content',{element(element) { element.remove(); }})
       .on("#root",{element(element) { element.setInnerContent('<main class="seo-shell"><h1>Portfolio editor</h1><p>Opening the editor…</p></main>',{html:true}); }}).transform(protectedResponse);
   }
-  if (!snapshot || request.method !== "GET" || !response.headers.get("Content-Type")?.includes("text/html") || (!routes.includes(incoming.pathname) && !/^\/portfolio\/\d+\/?$/.test(incoming.pathname))) return response;
+  if (!snapshot || request.method !== "GET" || !response.headers.get("Content-Type")?.includes("text/html") || !page) return response;
   const seo = routeSeo(snapshot,incoming.pathname,env.SITE_ORIGIN), outputHeaders = new Headers(response.headers);
   outputHeaders.set("Cache-Control","no-cache"); outputHeaders.delete("ETag"); outputHeaders.delete("Last-Modified");
   outputHeaders.set("X-Robots-Tag",seo.robots);
   const schema = getStructuredData(seo,seo.image);
-  const freshHead = `<title>${escape(seo.title)}</title><meta name="description" content="${escape(seo.description)}"><meta name="robots" content="${escape(seo.robots)}"><link rel="canonical" href="${escape(seo.canonical)}"><meta property="og:title" content="${escape(seo.title)}"><meta property="og:description" content="${escape(seo.description)}"><meta property="og:url" content="${escape(seo.canonical)}"><meta property="og:site_name" content="${escape(seo.siteName)}"><meta property="og:image" content="${escape(seo.image)}"><meta property="og:type" content="${seo.kind === "project" ? "article" : "website"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(seo.title)}"><meta name="twitter:description" content="${escape(seo.description)}"><meta name="twitter:image" content="${escape(seo.image)}"><script id="portfolio-content" type="application/json">${scriptJson(snapshot)}</script>${schema ? `<script id="page-structured-data" type="application/ld+json">${scriptJson(schema)}</script>` : ""}`;
+  const freshHead = `<title>${escape(seo.title)}</title><meta name="description" content="${escape(seo.description)}"><meta name="robots" content="${escape(seo.robots)}"><link rel="canonical" href="${escape(seo.canonical)}"><meta property="og:title" content="${escape(seo.title)}"><meta property="og:description" content="${escape(seo.description)}"><meta property="og:url" content="${escape(seo.canonical)}"><meta property="og:site_name" content="${escape(seo.siteName)}"><meta property="og:image" content="${escape(seo.image)}"><meta property="og:type" content="${seo.kind === "project" ? "article" : "website"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(seo.title)}"><meta name="twitter:description" content="${escape(seo.description)}"><meta name="twitter:image" content="${escape(seo.image)}"><script id="portfolio-content" type="application/json">${scriptJson(pageContent(snapshot,incoming.pathname))}</script>${schema ? `<script id="page-structured-data" type="application/ld+json">${scriptJson(schema)}</script>` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("head",{element(element) { element.append(freshHead,{html:true}); }})
     .on('script[type="application/ld+json"],#portfolio-content',{element(element) { element.remove(); }})

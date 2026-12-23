@@ -101,3 +101,35 @@ export async function serveSiteTour(env: Env, request: Request) {
   if (range && object.range && "offset" in object.range && "length" in object.range) { const offset = object.range.offset || 0, length = object.range.length || 0; headers.set("Content-Range",`bytes ${offset}-${offset+length-1}/${object.size}`); headers.set("Content-Length",String(length)); status = 206; }
   return new Response(request.method === "HEAD" ? null : object.body,{status,headers});
 }
+
+const DISPLAY_EDGE = 1600;
+const DISPLAY_INPUT_LIMIT = 20 * 1024 * 1024;
+const DISPLAY_TYPES = ["image/jpeg","image/png","image/webp","image/avif"];
+/**
+ * Screen-sized WebP of an uploaded image, made once and kept in R2. The original is never
+ * changed. If it cannot be made, visitors are sent to the original instead of an error.
+ */
+export async function serveDisplay(env: Env, request: Request, id: string) {
+  const row = await env.DB.prepare(`SELECT * FROM cms_media WHERE id=?`).bind(id).first<Media>();
+  if (!row || row.original_uploaded !== 1 || !row.mime.startsWith("image/")) throw new HttpError(404,"media_missing","This file was not found.");
+  const isPublic = Boolean(row.is_published);
+  if (!isPublic && !await getSession(env,request)) throw new HttpError(404,"media_missing","This file was not found.");
+  const respond = (body: ReadableStream | ArrayBuffer | null, size: number, etag: string) => new Response(request.method === "HEAD" ? null : body,{headers:{"Content-Type":"image/webp","Content-Length":String(size),"X-Content-Type-Options":"nosniff","ETag":etag,"Cache-Control":isPublic ? "public, max-age=31536000, immutable" : "private, no-store"}});
+  const key = `${id}/display-v1`, saved = await env.MEDIA.get(key);
+  if (saved) return respond(saved.body,saved.size,saved.httpEtag);
+  const original = new Response(null,{status:302,headers:{"Location":`/media/${id}/original`,"Cache-Control":"no-store"}});
+  if (!DISPLAY_TYPES.includes(row.mime) || row.size > DISPLAY_INPUT_LIMIT || !env.IMAGES) return original;
+  try {
+    const source = await env.MEDIA.get(`${id}/original`);
+    if (!source) return original;
+    const result = await env.IMAGES.input(source.body).transform({width:DISPLAY_EDGE,height:DISPLAY_EDGE,fit:"scale-down"}).output({format:"image/webp",quality:86});
+    const bytes = await result.response().arrayBuffer();
+    // Already small: a re-encode would only lose detail.
+    if (!bytes.byteLength || bytes.byteLength >= row.size) return original;
+    const stored = await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:"image/webp",cacheControl:"public, max-age=31536000, immutable"}});
+    return respond(bytes,bytes.byteLength,stored.httpEtag);
+  } catch {
+    console.error(JSON.stringify({event:"display_image_failed"}));
+    return original;
+  }
+}

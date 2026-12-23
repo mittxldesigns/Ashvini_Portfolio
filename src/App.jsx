@@ -1,19 +1,12 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
-import InfiniteDragGrid from "./componenets/InfiniteDragGrid.jsx";
 import Home from "./componenets/Home.jsx";
-import HeaderNav from "./componenets/HeaderNav.jsx";
-import About from "./componenets/About.jsx";
-import PortfolioAdmin from "./componenets/PortfolioAdmin.jsx";
-import { bundledPortfolioContent } from "./lib/portfolioContent.js";
-import Editorial from "./componenets/Editorial.jsx";
-import Sketches from "./componenets/Sketches.jsx";
-import ProjectDetail from "./componenets/ProjectDetail.jsx";
+import NotFound from "./componenets/NotFound.jsx";
+import { About, Admin, Editorial, Portfolio, ProjectDetail, Sketches, SketchLoaderPreview } from "./routes.js";
 import SeoHead from "./componenets/SeoHead.jsx";
 import { notifyRouteCommit } from "./lib/viewTransition.js";
 import { isSketchLoaderPreview } from "./lib/sketchPreloader.js";
-import SketchbookLoaderPreview from "./componenets/SketchbookLoaderPreview.jsx";
 
 // Fires once the DOM for a new location has committed; view transitions
 // wait on it before capturing the new page.
@@ -38,30 +31,23 @@ function RoutedContent() {
   const finishPreview = useCallback(() => setPreviewFinishedKey(location.key), [location.key]);
 
   return (
-    <>
+    <Suspense fallback={null}>
       <SeoHead />
       <div ref={pageRef} style={{ display: "contents" }} inert={showingPreview} aria-hidden={showingPreview || undefined}>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route
-          path="/portfolio"
-          element={
-            <>
-              <HeaderNav />
-              <InfiniteDragGrid />
-            </>
-          }
-        />
+        <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/portfolio/:id" element={<ProjectDetail />} />
         <Route path="/about" element={<About />} />
-        <Route path="/admin/*" element={<PortfolioAdmin initialContent={bundledPortfolioContent()} />} />
+        <Route path="/admin/*" element={<Admin />} />
         <Route path="/editorial" element={<Editorial />} />
         <Route path="/sketches" element={<Sketches key={preview ? "preview" : "normal"} loaderPreview={preview} />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </div>
-      {preview && <SketchbookLoaderPreview key={location.key} pageRef={pageRef} onStart={startPreview} onDone={finishPreview} />}
+      {preview && <SketchLoaderPreview key={location.key} pageRef={pageRef} onStart={startPreview} onDone={finishPreview} />}
       <RouteCommitSignal />
-    </>
+    </Suspense>
   );
 }
 

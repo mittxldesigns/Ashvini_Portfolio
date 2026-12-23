@@ -1,8 +1,7 @@
 import { publishers, timeline, COMBINED_FOLLOWERS, AUDIENCE_CHECKED } from "./experience.js";
 import { caseStudies } from "./caseStudyContent.js";
 import { faq } from "./faq.js";
-import { EDITORIAL_CATEGORIES } from "./editorialContent.js";
-import { SKETCH_CHAPTERS, SKETCH_TIMELINE } from "./sketchesContent.js";
+import { EDITORIAL_CATEGORIES, SKETCH_CHAPTERS, SKETCH_TIMELINE } from "./sections.js";
 
 const profile = {
   name: "Ashvini Kumar",

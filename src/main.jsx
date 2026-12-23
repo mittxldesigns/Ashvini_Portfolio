@@ -3,7 +3,22 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { applyPortfolioContent, readPublishedContent } from './lib/portfolioContent.js'
 
+// A page left open across a release can ask for code that no longer exists. Reload once to pick
+// up the new release; if it still fails, let the error surface instead of looping.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'ashvini-reloaded-at'
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 30_000) return
+    sessionStorage.setItem(key, String(Date.now()))
+  } catch { return }
+  event.preventDefault()
+  window.location.reload()
+})
+
 applyPortfolioContent(readPublishedContent())
 // Apply published records before route modules compute layouts or choose a hero.
-const { default: App } = await import('./App.jsx')
+const [{ default: App }, { preloadRoute, warmRoutes }] = await Promise.all([import('./App.jsx'), import('./routes.js')])
+// The server-rendered page stays up until this route can replace it in one step.
+await preloadRoute(window.location.pathname).catch(() => {})
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
+warmRoutes()

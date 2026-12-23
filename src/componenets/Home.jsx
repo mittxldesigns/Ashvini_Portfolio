@@ -8,6 +8,7 @@ import {
 } from "../lib/gridLayout.js";
 import { gridState } from "../lib/gridState.js";
 import { tagSharedElement } from "../lib/viewTransition.js";
+import { displayImage } from "../lib/displayImage.js";
 import { getSiteProfile } from "../data/siteProfile.js";
 
 const featuredKey = "ashvini-featured-project";
@@ -86,11 +87,11 @@ function Home() {
         aria-label={`Explore ${featured.title} in the portfolio`}
       >
         <picture>
-          {!imageFailed && !featured.nsfw && <source srcSet={featured.heroAvif} type="image/avif" />}
+          {!imageFailed && !featured.nsfw && featured.heroAvif && <source srcSet={featured.heroAvif} type="image/avif" />}
           <img
             ref={imageRef}
             className={imageReady ? "home-art is-ready" : "home-art"}
-            src={imageFailed || featured.nsfw ? featured.thumbWebp : featured.heroWebp}
+            src={imageFailed || featured.nsfw ? featured.thumbWebp : displayImage(featured.heroWebp)}
             alt={featured.title}
             loading="eager"
             decoding="async"

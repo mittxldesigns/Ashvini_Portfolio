@@ -17,6 +17,7 @@ import {
   decodeThumb,
   preloadHero,
 } from "../data/projects.js";
+import { displayImage } from "../lib/displayImage.js";
 import { gridState } from "../lib/gridState.js";
 import {
   isViewTransitionRunning,
@@ -255,7 +256,7 @@ export default function ProjectDetail() {
             style={{ viewTransitionName: "hero" }}
           >
             <div className="project-hero-motion">
-              {renderedFrame ? <SketchLightboxImage key={`${renderedFrame.full}-${view}`} item={{ ...project, ...renderedFrame, slug: `${project.slug}-${frameIndex}` }} /> : isDna ? (
+              {renderedFrame ? <SketchLightboxImage key={`${renderedFrame.full}-${view}`} item={{ ...project, ...renderedFrame, full: renderedFrame.mediaType === "video" ? renderedFrame.full : displayImage(renderedFrame.full), slug: `${project.slug}-${frameIndex}` }} /> : isDna ? (
                 <img
                   className="project-hero-full project-hero-full--dna is-loaded"
                   src={dnaHelixFull}
@@ -277,7 +278,7 @@ export default function ProjectDetail() {
                     <source srcSet={project.heroAvif} type="image/avif" />
                     <img
                       className={heroLoadedId === project.id ? "project-hero-full is-loaded" : "project-hero-full"}
-                      src={project.heroWebp}
+                      src={displayImage(project.heroWebp)}
                       alt={project.title}
                       draggable={false}
                       decoding="async"

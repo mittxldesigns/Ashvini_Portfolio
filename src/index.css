@@ -1,3 +1,10 @@
+/* Fonts are served from this site: no third-party request stands between a visitor and the text. */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-v1.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Comforter Brush"; src: url("/fonts/comforter-brush-v1.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Reenie Beanie"; src: url("/fonts/reenie-beanie-v1.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime-v1.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime-bold-v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
 /* Reset and base styles */
 * {
   margin: 0;
@@ -3482,4 +3489,19 @@ html[data-vt="swap"]::view-transition-old(root) {
 @media (max-width: 420px) {
   .sk-tabs { top: 118px; }
   .sk-chapter, .sk-journey { scroll-margin-top: 180px; }
+}
+
+/* The plain-text page is for readers without JavaScript; everyone else goes straight to the design. */
+html[data-js] .seo-shell { visibility: hidden; }
+
+.not-found { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(24px, 8vw, 120px); background: #0e0e0e; color: #f7f7f7; }
+.not-found h1 { max-width: 12ch; font-size: clamp(40px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.05em; }
+.not-found p { margin-top: 20px; color: #aeb4bb; font-size: 16px; }
+.not-found nav { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 36px; }
+.not-found nav a { padding: 6px 0; color: #fff; font-size: 16px; text-underline-offset: 6px; }
+
+/* Page text scrolls under the header; keep it from reading through the controls. */
+@media (min-width: 601px) {
+  .headernav:not(.headernav--paper) { background: linear-gradient(rgba(14, 14, 14, 0.96) 55%, rgba(14, 14, 14, 0)); pointer-events: none; }
+  .headernav:not(.headernav--paper) > * { pointer-events: auto; }
 }

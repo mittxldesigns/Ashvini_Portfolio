@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import HeaderNav from "./HeaderNav.jsx";
 import TransitionLink from "./TransitionLink.jsx";
 import { CONTRA_PROFILE } from "../data/projects.js";
-import { SKETCH_CHAPTERS, SKETCH_TIMELINE, sketches } from "../data/sketches.js";
+import { SKETCH_CHAPTERS, SKETCH_TIMELINE, sketches } from "../data/galleries.js";
 import SketchPaper from "./SketchPaper.jsx";
 import SketchLightboxImage from "./SketchLightboxImage.jsx";
 import ArtworkWarning from "./ArtworkWarning.jsx";
@@ -18,7 +18,6 @@ import SketchbookPreloader from "./SketchbookPreloader.jsx";
 // The artist side, built like a sketchbook rather than a website: pencil on paper,
 // headlines pasted in from magazine cutouts, notes in his handwriting.
 
-const FONT_HREF = "https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Courier+Prime:wght@400;700&display=swap";
 const letters = import.meta.glob("../assets/cutout/*.webp", { eager: true, import: "default" });
 const letterSrc = (ch) => letters[`../assets/cutout/${/\d/.test(ch) ? "d" + ch : ch.toUpperCase()}.webp`];
 const bySlug = (slug) => sketches.find((s) => s.slug === slug);
@@ -106,14 +105,6 @@ function Sketches({ loaderPreview = false }) {
     })().catch(() => { if (active) setIntroStage("done"); });
     return () => { active = false; };
   }, [introStage, loaderPreview]);
-
-  useEffect(() => {
-    if (document.querySelector(`link[href="${FONT_HREF}"]`)) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = FONT_HREF;
-    document.head.appendChild(link);
-  }, []);
 
   useEffect(() => {
     const root = pageRef.current;

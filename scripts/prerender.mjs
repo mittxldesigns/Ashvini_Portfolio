@@ -142,6 +142,31 @@ function notFoundShell() {
   return `<main class="seo-shell"><h1>Page not found</h1><p>That project page is not in this portfolio.</p><a class="seo-contact" href="/portfolio">Explore the work →</a></main>`;
 }
 
+// Without this a page discovers its code in three round trips: entry, then app, then route.
+const manifest = JSON.parse(await readFile(join(output, ".vite/manifest.json"), "utf8"));
+const routeModules = {
+  portfolio: "src/componenets/PortfolioPage.jsx",
+  project: "src/componenets/ProjectDetail.jsx",
+  about: "src/componenets/About.jsx",
+  editorial: "src/componenets/Editorial.jsx",
+  sketches: "src/componenets/Sketches.jsx",
+};
+function preloadsFor(kind) {
+  const scripts = new Set(), styles = new Set();
+  const visit = (id) => {
+    // A page shared by two entry points is listed by chunk name instead of by source file.
+    const chunk = manifest[id] ?? Object.values(manifest).find((entry) => id.endsWith(`/${entry.name}.jsx`));
+    if (!chunk) throw new Error(`Missing build chunk: ${id}`);
+    if (scripts.has(chunk.file)) return;
+    scripts.add(chunk.file);
+    for (const file of chunk.css || []) styles.add(file);
+    for (const dependency of chunk.imports || []) visit(dependency);
+  };
+  ["src/App.jsx", "src/routes.js", routeModules[kind]].filter(Boolean).forEach(visit);
+  return [...scripts].filter((file) => !template.includes(file)).map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`)
+    .concat([...styles].filter((file) => !template.includes(file)).map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`)).join("\n    ");
+}
+
 async function writePage(path, destination, shell) {
   const page = getSeoForPath(path);
   const image = page.kind === "project" && !page.sensitive
@@ -151,6 +176,7 @@ async function writePage(path, destination, shell) {
     ? shell
     : shell.replace("<h1>", `${siteNav(path)}<h1>`);
   let html = replaceSection(template, "<!-- SEO_HEAD_START -->", "<!-- SEO_HEAD_END -->", headFor(page, image));
+  html = html.replace("<!-- ROUTE_PRELOADS -->", preloadsFor(page.kind));
   html = replaceSection(html, homeShellStart, homeShellEnd, linkedShell);
   await mkdir(dirname(join(output, destination)), { recursive: true });
   await writeFile(join(output, destination), html);

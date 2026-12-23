@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/avif" href="/favicon.avif" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- SEO_HEAD_START -->
     <title>Ashvini Kumar — 3D Artist & Spline Designer</title>
@@ -19,25 +21,14 @@
     <meta name="twitter:description" content="Interactive 3D scenes, product models, and motion for the web by Ashvini Kumar." />
     <meta name="twitter:image" content="https://bettercallashvini.com/social-preview.webp" />
     <!-- SEO_HEAD_END -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Comforter+Brush&family=Inter:opsz,wght@14..32,300..700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Comforter+Brush&family=Inter:opsz,wght@14..32,300..700&display=swap"
-      />
-    </noscript>
+    <link rel="preload" href="/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- ROUTE_PRELOADS -->
     <style>
       html, body { background: #0e0e0e; }
       html:not([data-route="home"]) .boot-shell { display: none; }
     </style>
     <script>
+      document.documentElement.dataset.js = "";
       if (location.pathname === "/") document.documentElement.dataset.route = "home";
     </script>
   </head>

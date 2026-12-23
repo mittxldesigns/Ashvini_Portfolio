@@ -1,3 +1,4 @@
+import { displayImage } from "../lib/displayImage.js";
 import { gridThumbnail } from "../lib/projectSticker.js";
 import { CONTRA_PROFILE, pieces } from "./projectContent.js";
 export { CONTRA_PROFILE } from "./projectContent.js";
@@ -128,7 +129,7 @@ export function preloadThumbs(priorityIds = []) {
 // --- Hero images ---------------------------------------------------------
 
 export function heroSrc(project) {
-  return avifSupported !== false && project.heroAvif ? project.heroAvif : project.heroWebp;
+  return avifSupported !== false && project.heroAvif ? project.heroAvif : displayImage(project.heroWebp);
 }
 
 const heroRequested = new Set();

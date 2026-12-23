@@ -1,33 +1,7 @@
 // Social & editorial posts (plain data, safe to import from Node scripts such as prerender).
 // Images are attached in editorial.js.
 
-export const EDITORIAL_CATEGORIES = [
-  {
-    id: "news",
-    label: "News & theory covers",
-    blurb: "Breaking news and fan theories, each turned into one image you stop for.",
-  },
-  {
-    id: "campaigns",
-    label: "Reviews & campaigns",
-    blurb: "Review score cards and release-week posts, each with its own look.",
-  },
-  {
-    id: "retrospectives",
-    label: "Timelines & retrospectives",
-    blurb: "Decades of film stills, stitched into a single frame.",
-  },
-  {
-    id: "data",
-    label: "Data graphics",
-    blurb: "Rankings you can read in a second.",
-  },
-  {
-    id: "social",
-    label: "Social series",
-    blurb: "Superhero comparisons, film quotes and character collages.",
-  },
-];
+export { EDITORIAL_CATEGORIES } from "./sections.js";
 
 const ig = (code) => `https://www.instagram.com/fandomwire/p/${code}/`;
 const fb = (id) => `https://www.facebook.com/photo/?fbid=${id}`;

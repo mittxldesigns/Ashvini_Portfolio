@@ -18,7 +18,8 @@ function canRunLive() {
 function restrictionMessage() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "Reduced motion is on. The render stays visible.";
   if (navigator.connection?.saveData) return "Data saving is on. The render stays visible.";
-  return "The render stays visible on this screen. Interactive 3D loads on supported desktop devices.";
+  // Small screens and touch devices simply show the render; there is nothing for them to act on.
+  return null;
 }
 
 const idle = () =>
@@ -407,7 +408,10 @@ export default function LiveScene({ url, onLive }) {
 
   if (!url) return null;
   if (!sceneUrl) return <p className="project-scene-status" role="status">The interactive scene link is unavailable. The render stays visible.</p>;
-  if (!canRunLive()) return <p className="project-scene-status" role="status">{restrictionMessage()}</p>;
+  if (!canRunLive()) {
+    const message = restrictionMessage();
+    return message ? <p className="project-scene-status" role="status">{message}</p> : null;
+  }
   return (
     <>
       <canvas ref={canvasRef} className={`project-live${url.includes("3vQwrcy4RfqSLaaZ") ? " project-live--dna" : ""}`} />

@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { projects } from "../data/projects.js";
-import { absoluteSeoUrl, getSeoForPath, getStructuredData } from "../data/seo.js";
+import { absoluteSeoUrl, getSeoForPath, getStructuredData } from "../data/seoCore.js";
+import { isGalleryLoaded } from "../lib/portfolioContent.js";
 import dnaHelixFull from "../assets/work/dna-helix-full.png";
 
 function setMeta(attribute, name, content) {
@@ -16,6 +17,7 @@ function setMeta(attribute, name, content) {
 
 export default function SeoHead() {
   const { pathname } = useLocation();
+  const firstPage = useRef(true);
 
   useEffect(() => {
     const page = getSeoForPath(pathname);
@@ -48,7 +50,12 @@ export default function SeoHead() {
     if (canonical && !["notFound", "admin"].includes(page.kind)) canonical.href = page.canonical;
 
     let schema = document.head.querySelector('#page-structured-data');
-    const data = getStructuredData(page, image);
+    // The server already described the page a visitor or crawler landed on.
+    const landed = firstPage.current;
+    firstPage.current = false;
+    if (landed && schema) return;
+    const gallery = ["editorial", "sketches"].includes(page.kind) ? page.kind : null;
+    const data = gallery && !isGalleryLoaded(gallery) ? null : getStructuredData(page, image);
     if (!data) {
       schema?.remove();
     } else if (!schema) {

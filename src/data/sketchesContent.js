@@ -2,12 +2,7 @@
 // (instagram.com/ashvini_kmr). Plain data, safe to import from Node (prerender / SEO).
 // Medium and notes come from his own captions.
 
-export const SKETCH_CHAPTERS = [
-  { id: "posters", label: "Poster concepts", hand: "posters", blurb: "Film posters I wish existed, painted from scratch in Photoshop." },
-  { id: "characters", label: "Characters & scene studies", hand: "characters", blurb: "Movie and game stills redrawn to learn light, skin and mood." },
-  { id: "paper", label: "On paper", hand: "graphite & ink", blurb: "Where it started: graphite fan art, then paid ink covers." },
-  { id: "portraits", label: "Portraits", hand: "faces", blurb: "Faces, including my own." },
-];
+export { SKETCH_CHAPTERS, SKETCH_TIMELINE } from "./sections.js";
 
 export const sketches = [
   // posters
@@ -57,12 +52,4 @@ export const sketches = [
   {"slug": "self-portrait", "chapter": "portraits", "title": "Self portrait", "medium": "Photoshop", "year": 2024, "note": "Professional drawer, apparently.", "url": "https://www.instagram.com/p/DCb0oTlydmP/", "dateISO": "2024-11-16", "width": 1080, "height": 1080, "mediaType": "image", "nsfw": false, "sourceUrls": ["https://www.instagram.com/p/DCb0oTlydmP/"]},
   {"slug": "birthday-portrait-sid", "chapter": "portraits", "title": "Birthday portrait", "medium": "Pencil drawing", "year": 2021, "dateISO": "2021-02-07", "width": 1080, "height": 1350, "mediaType": "image", "nsfw": false, "note": "A birthday gift for @sidislazy.", "url": "https://www.instagram.com/p/CLBgOpPBzin/", "sourceUrls": ["https://www.instagram.com/p/CLBgOpPBzin/"]},
   {"slug": "joji-portrait", "chapter": "portraits", "title": "Joji", "medium": "Portrait drawing", "year": 2020, "dateISO": "2020-12-09", "width": 1080, "height": 1350, "mediaType": "image", "nsfw": false, "note": "A collaboration with @redsnow.png and @epitomavcringe.", "url": "https://www.instagram.com/p/CIk_I-ahPki/", "sourceUrls": ["https://www.instagram.com/p/CIk_I-ahPki/", "https://www.instagram.com/p/CIlAUyRBqlu/", "https://www.instagram.com/reel/CgY6CnYjcKj/"], "frames": [{"file": "joji-portrait", "title": "Joji portrait", "width": 1080, "height": 1350, "dateISO": "2020-12-09", "mediaType": "image", "sourceMediaType": "image", "nsfw": false, "url": "https://www.instagram.com/p/CIk_I-ahPki/"}, {"file": "joji-genius-edit", "title": "Genius background edit", "width": 1080, "height": 1350, "dateISO": "2020-12-09", "mediaType": "image", "sourceMediaType": "image", "nsfw": false, "url": "https://www.instagram.com/p/CIlAUyRBqlu/"}, {"file": "joji-reel-cover", "title": "2022 reel cover", "width": 540, "height": 960, "dateISO": "2022-07-24", "mediaType": "image", "sourceMediaType": "video", "nsfw": false, "url": "https://www.instagram.com/reel/CgY6CnYjcKj/", "videoStatus": "cover-only", "mediaNote": "Only the archived reel cover is available; the original video has not been retrieved."}], "sourceMediaType": "image", "videoStatus": "reel-cover-only"},
-];
-
-export const SKETCH_TIMELINE = [
-  { year: "2017", note: "first fan-art sketches: Deadpool, Goku, Scorpion", slug: "deadpool-first-sketch" },
-  { year: "2018", note: "16 hours on one Venom drawing", slug: "venom-sketch" },
-  { year: "2020", note: "first paid commissions: manga, DC and Akira covers", slug: "akira-commission" },
-  { year: "2023", note: "Photoshop scene studies: Loki, Joi, Ellie", slug: "loki-scene-study" },
-  { year: "2026", note: "film poster concepts", slug: "batman-part-ii-akira" },
 ];

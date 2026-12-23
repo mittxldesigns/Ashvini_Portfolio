@@ -1,13 +1,13 @@
 // Reviewed cutouts tied to their exact original owner uploads. A replacement thumbnail
 // always wins: these mappings must never override a later edit in the CMS.
 const reviewed = [
-  ['c36c87d2-1556-40bb-971e-3daea2aabd95', 'c36c87d2-1556-40bb-971e-3daea2aabd95', '/media/stickers/earth-v1.webp'],
-  ['8fc86ea5-8b46-4d65-9809-b238f19fe779', '8fc86ea5-8b46-4d65-9809-b238f19fe779', '/media/stickers/cmf-headphones-v1.webp'],
-  ['d8c7794d-a9e3-4809-8015-9cd848b2f14b', 'd8c7794d-a9e3-4809-8015-9cd848b2f14b', '/media/stickers/grunge-batmobile-v1.webp'],
+  ['c36c87d2-1556-40bb-971e-3daea2aabd95', 'c36c87d2-1556-40bb-971e-3daea2aabd95', '/media/stickers/earth-v1-640.webp'],
+  ['8fc86ea5-8b46-4d65-9809-b238f19fe779', '8fc86ea5-8b46-4d65-9809-b238f19fe779', '/media/stickers/cmf-headphones-v1-640.webp'],
+  ['d8c7794d-a9e3-4809-8015-9cd848b2f14b', 'd8c7794d-a9e3-4809-8015-9cd848b2f14b', '/media/stickers/grunge-batmobile-v1-640.webp'],
 
-  ['97d5d9d9-bc64-47bf-b15c-975a4ec4e485', '97d5d9d9-bc64-47bf-b15c-975a4ec4e485', '/media/stickers/sampler-full-v1.webp'],
-  ['54bdce78-2c32-4514-b8fe-5b786706d052', '656fbdcd-1d53-45bd-93d9-50ed817857eb', '/media/stickers/patek-showcase-v1.webp'],
-  ['66afe8d9-45a4-4371-b775-20617be1215a', '4405b4bb-482f-4e34-88a0-624a982c5b82', '/media/stickers/hyundai-n-vision-74-v2.webp'],
+  ['97d5d9d9-bc64-47bf-b15c-975a4ec4e485', '97d5d9d9-bc64-47bf-b15c-975a4ec4e485', '/media/stickers/sampler-full-v1-640.webp'],
+  ['54bdce78-2c32-4514-b8fe-5b786706d052', '656fbdcd-1d53-45bd-93d9-50ed817857eb', '/media/stickers/patek-showcase-v1-640.webp'],
+  ['66afe8d9-45a4-4371-b775-20617be1215a', '4405b4bb-482f-4e34-88a0-624a982c5b82', '/media/stickers/hyundai-n-vision-74-v2-640.webp'],
 ];
 export function reviewedSticker(project) {
   for (const [video, cover, sticker] of reviewed) {

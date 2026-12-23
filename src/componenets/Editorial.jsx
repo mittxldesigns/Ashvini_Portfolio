@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import HeaderNav from "./HeaderNav.jsx";
 import TransitionLink from "./TransitionLink.jsx";
 import { CONTRA_PROFILE, projects } from "../data/projects.js";
-import { EDITORIAL_CATEGORIES, editorialPosts } from "../data/editorial.js";
+import { EDITORIAL_CATEGORIES, editorialPosts } from "../data/galleries.js";
 import { getSiteProfile } from "../data/siteProfile.js";
 import SketchLightboxImage from "./SketchLightboxImage.jsx";
 import ArtworkWarning from "./ArtworkWarning.jsx";

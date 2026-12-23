@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { displayImage } from "../lib/displayImage.js";
 import { projects, preloadHero, thumbSrc } from "../data/projects.js";
 
 const DRAG_SLOP = 5;
@@ -291,7 +292,7 @@ export default function ProjectStrip({ activeId, onSelect }) {
           <div className="strip-preview-visual">
             <picture>
               <source srcSet={preview.heroAvif} type="image/avif" />
-              <img src={preview.heroWebp} alt="" decoding="async" />
+              <img src={displayImage(preview.heroWebp)} alt="" decoding="async" />
             </picture>
             <span aria-hidden="true">↗</span>
           </div>
