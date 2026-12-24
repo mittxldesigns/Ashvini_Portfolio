@@ -113,10 +113,25 @@ Ashvini now lives in Delhi (not Lucknow). Updated: bot `rules.js` city + `backgr
 - Always roll back both parts to the same release.
 - Pages first, then the Worker, always together (see README, Releasing).
 - Builds and browser tests ran on the PC: `H:\mac-offload-work\ashvini` (clone) and `H:\mac-offload-work\ashvini-qa` (capture and interaction scripts).
-- Published content (D1) still says Lucknow in the FAQ; the repository says Delhi. Only an edit in `/admin` changes the live text.
+- Published content (D1) said Lucknow in the FAQ until revision 11 (see below).
 
-## Own 3D viewer (in progress) — 24 December 2026
-- Tanish: "spline se saara kaam utha le, shift krle khud pe khud se so that we're not dependent on spline at all".
-- Models are extracted once from Ashvini's own published scenes and shown by `src/lib/viewer/` (Three.js). Files live in `public/scenes/<slug>.json` + `.bin`. Tools: `scripts/scenes/`. Settings per model: `scripts/scenes/scenes.mjs`.
-- Every published scene carries Spline's "Built with Spline" badge, which the old site code hid (a paid feature). The new viewer does not use Spline's player at all.
-- Missing originals are in Ashvini's own Spline workspace (`kumarak9335`), open in the desktop app. Realistic Earth is project 19; its old export link no longer exists.
+## Own 3D viewer, LIVE — 24 December 2026
+- Tanish: "spline se saara kaam utha le, shift krle khud pe khud se so that we're not dependent on spline at all". Nothing on the live site loads from Spline any more.
+- LIVE: `e59ca25` on `main`. Pages deployment `dbf503d4`, Worker version `aa16f4a9-ecaa-4031-b986-525982f944e6`.
+- Undo only this work (back to the redesign with Spline's player): Pages deployment `ab32a8cd` > Rollback, and `npx wrangler rollback ee6b2906-66f1-409d-baa1-a4c90b915214` in `backend/`. Source: `05d4d5f`. Roll back both together.
+- Sixteen projects are interactive: 1-8, 10-13, 15, 18, 19, 20. Desktop opens the model by itself (18, 19 and 20 lead with video or renders and have a switch); phones get "Open in 3D".
+- Viewer: `src/lib/viewer/` (Three.js). Models: `public/scenes/<slug>.json` + `.bin`. Which project shows which model: `src/data/models.js`. Adding one: README, "3D models". Settings per model: `scripts/scenes/scenes.mjs`.
+- `shadows.js` tests the graphics chip's shadow comparison once and uses its own when it fails (it does on the iOS Simulator; not checked on a physical iPhone).
+- `/scenes/*.bin` is sent as `application/x-protobuf` on purpose: Cloudflare compresses that type and not plain binary.
+- Still images only, because no 3D original was found in the Zamn Studios or MittxlDesigns workspaces or in what is shared with them: HeyGen (9), Split Prism (14), Patek showcase (16), Hyundai (17), Batmobile (21). Ashvini's own workspace in the desktop app was not searched for them.
+- Original scene exports and extracted data are kept outside the repository in `~/Documents/AI Websites/ashvini-scene-sources/`.
+- Exports created in Ashvini's Spline files: Earth `3IC5GboABqxgoVMs`, TM4 `AgshiXfuwbdDhm95`, CMF white `9aGxwiTdKKd0ck5B`. The site does not need them online.
+- `src/componenets/LiveScene.jsx` (the old Spline player) is unused. Kept until Tanish says to delete it.
+
+## Publishing and Safari — 24 December 2026
+- Each visit asks `/api/revision` once; if the page is older than what is published it clears that location's copy and reloads once. It never reloads under someone who is already using the page (`src/lib/freshness.js`).
+- FAQ corrected to Delhi as CMS revision 11. Revision 10 is still in the editor's version history.
+- Owner journey tested on a private local copy with a made-up password: set password, stay signed in, draft stays private, publish shows to a visitor, wrong password refused, sign in again. Not tested with Ashvini's real account.
+- Fixed: Safari could swallow a click because leaving a page looked like a failed download and triggered a reload (`src/main.jsx`). iPhones showed link arrows as emoji.
+- The Cloudflare analytics error only appears in automated browsers. In a normal Chrome the script loads and reports.
+- Port 8790 on the Mac belongs to another program of Tanish's. Use a different port for tunnels.
