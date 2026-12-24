@@ -2,6 +2,7 @@ import { normalizeGalleryMedia } from "./galleryMedia.js";
 import { projects } from "../data/projects.js";
 import { editorialPosts, sketches, EDITORIAL_CATEGORIES, SKETCH_CHAPTERS } from "../data/galleries.js";
 import { pieces } from "../data/projectContent.js";
+import { pickHomeWork } from "./homeWork.js";
 import { registerSeoGallery } from "../data/seoCore.js";
 import { getSiteProfile, applySiteProfile } from "../data/siteProfile.js";
 
@@ -72,6 +73,15 @@ export function loadGallery(name) {
     }).catch((error) => { loading.delete(name); throw error; }));
   }
   return loading.get(name);
+}
+
+/** The server sends the home page its few pictures; previews without a server work them out. */
+export function getHomeWork() {
+  return published?.home ?? (isGalleryLoaded("editorial") && isGalleryLoaded("sketches") ? pickHomeWork(stores) : null);
+}
+export async function loadHomeWork() {
+  await Promise.all([loadGallery("editorial"), loadGallery("sketches")]);
+  return pickHomeWork(stores);
 }
 
 /** Starting point for an editor that has nothing saved yet: exactly what the build contains. */

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeShellHtml, pickHomeWork } from "../src/lib/homeWork.js";
 import { pieces, CONTRA_PROFILE } from "../src/data/projectContent.js";
 import { EDITORIAL_CATEGORIES, posts as editorialPosts } from "../src/data/editorialContent.js";
 import { SKETCH_CHAPTERS, sketches } from "../src/data/sketchesContent.js";
@@ -76,7 +77,13 @@ function headFor(page, image) {
 
 const homeShellStart = "<!-- BOOT_SHELL_START -->";
 const homeShellEnd = "<!-- BOOT_SHELL_END -->";
-const homeShell = `<div class="boot-shell" style="position: relative; width: 100%; min-height: 100vh"><div class="home-container"><div class="home-content"><h1>${escapeHtml(personName)}</h1><p>${escapeHtml(profile.tagline)}</p><div class="home-track"><a class="cta" href="/portfolio">3D &amp; Web3D work</a><a class="cta cta-outline" href="/editorial">Social &amp; editorial work</a><a class="cta cta-outline cta-paper" href="/sketches">Sketchbook</a></div><p class="home-cred">${escapeHtml(profile.homeCred)}</p><a class="home-contact" href="${escapeHtml(contactUrl)}">Start a project <span aria-hidden="true">↗</span></a><nav class="home-browse" aria-label="About"><a href="/about">About ${escapeHtml(firstName)} →</a></nav></div></div><p class="para position-1">${escapeHtml(profile.homeDescription)}</p></div>`;
+const builtThumb = (file, type) => { const name = assets.find((asset) => asset.startsWith(`${file}-thumb-`) && asset.endsWith(`.${type}`)); return name ? `/assets/${name}` : null; };
+const withThumbs = (item, file) => ({ ...item, thumbAvif: builtThumb(file, "avif"), thumbWebp: builtThumb(file, "webp") });
+const builtHero = (slug, type) => { const name = assets.find((asset) => asset.startsWith(`${slug}-hero-`) && asset.endsWith(`.${type}`)); return name ? `/assets/${name}` : null; };
+const homeShell = homeShellHtml(profile, pieces.map((piece) => ({ ...piece, heroAvif: builtHero(piece.slug, "avif"), heroWebp: builtHero(piece.slug, "webp") })), pickHomeWork({
+  editorial: editorialPosts.map((post) => withThumbs(post, post.frames[0].asset)),
+  sketches: sketches.map((item) => withThumbs(item, item.slug)),
+}));
 
 function artworkLink(item, route) {
   const href = sensitive(item) ? route : absoluteSeoUrl(item.url) || route;

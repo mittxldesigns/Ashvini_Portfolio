@@ -1,5 +1,6 @@
 import { Content, published, RecordValue } from "./content";
 import { cachedPage, Defer } from "./edge";
+import { homeShellHtml, pickHomeWork } from "../../src/lib/homeWork.js";
 import { getSeoForPath, getStructuredData } from "../../src/data/seo.js";
 
 const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g,(char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
@@ -16,17 +17,11 @@ export const pagePaths = (content: Content) => [...routes,"/sitemap.xml","/llms.
  */
 export function pageContent(content: Content, pathname: string) {
   const deferred = (["editorial","sketches"] as const).filter((group) => pathname !== `/${group}`);
-  return {...content,...Object.fromEntries(deferred.map((group) => [group,[]])),deferred};
+  return {...content,...Object.fromEntries(deferred.map((group) => [group,[]])),deferred,...(pathname === "/" ? {home:pickHomeWork(content)} : {})};
 }
 const routeSeo = (content: Content, pathname: string, siteUrl?: string) => getSeoForPath(pathname,{...content,siteUrl});
-const localName = (value: unknown) => String(value ?? "").trim().split(/\s+/)[0] || "me";
-/** Same markup and classes as the app's first screen, so nothing jumps when it takes over. */
-function homeShell(content: Content) {
-  const profile = content.profile;
-  return `<div class="boot-shell" style="position: relative; width: 100%; min-height: 100vh"><div class="home-container"><div class="home-content"><h1>${escape(profile.name)}</h1><p>${escape(profile.tagline)}</p><div class="home-track"><a class="cta" href="/portfolio">3D &amp; Web3D work</a><a class="cta cta-outline" href="/editorial">Social &amp; editorial work</a><a class="cta cta-outline cta-paper" href="/sketches">Sketchbook</a></div><p class="home-cred">${escape(profile.homeCred)}</p>${profile.contraUrl ? `<a class="home-contact" href="${escape(profile.contraUrl)}">Start a project <span aria-hidden="true">↗</span></a>` : ""}<nav class="home-browse" aria-label="About"><a href="/about">About ${escape(localName(profile.name))} →</a></nav></div></div><p class="para position-1">${escape(profile.homeDescription)}</p></div>`;
-}
 function shell(content: Content, pathname: string) {
-  if (pathname === "/") return homeShell(content);
+  if (pathname === "/") return homeShellHtml(content.profile,content.projects,pickHomeWork(content));
   const profile = content.profile;
   const item = pathname.startsWith("/portfolio/") ? content.projects.find((project) => String(project.id) === pathname.split("/")[2]) : undefined;
   let body = "";

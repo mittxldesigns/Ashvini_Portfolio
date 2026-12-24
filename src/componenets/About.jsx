@@ -1,131 +1,64 @@
 import HeaderNav from "./HeaderNav.jsx";
 import TransitionLink from "./TransitionLink.jsx";
-import { caseStudies, projects } from "../data/projects.js";
+import { caseStudies } from "../data/projects.js";
 import { getSiteProfile } from "../data/siteProfile.js";
+import "./About.css";
 
-const batla = "/avatar.webp";
-
-function About() {
+export default function About() {
   const profile = getSiteProfile();
-  const timeline = profile.experience;
-  const faq = profile.faq;
+  const contacts = [["Contra", profile.contraUrl], ["LinkedIn", profile.linkedinUrl], ["Instagram", profile.instagramUrl], ["Spline Community", profile.splineUrl]].filter(([, url]) => url);
   return (
     <>
       <HeaderNav />
-      <div className="about-page">
-        <div className="about-intro">
-          <img className="about-avatar" src={profile.avatarUrl || batla} alt={profile.name} />
-          <h1>{profile.name}</h1>
-          <p className="about-title">{profile.aboutTitle}</p>
-
-          <div className="about-stats">
-            <div>
-              <strong>{profile.rating}</strong>
-              <span>Contra rating</span>
-            </div>
-            <div>
-              <strong>{projects.length}</strong>
-              <span>selected works</span>
-            </div>
-            <div>
-              <strong>{profile.location}</strong>
-              <span>based, remote</span>
-            </div>
+      <main className="ab">
+        <section className="ab-intro">
+          <img src={profile.avatarUrl || "/avatar.webp"} alt={profile.name} width="240" height="240" />
+          <div>
+            <h1>{profile.name}</h1>
+            <p className="ab-bio">{profile.aboutBio}</p>
+            <p className="ab-facts">{[profile.aboutTitle, profile.rating && `rated ${profile.rating}`, profile.location && `based in ${profile.location}, works remotely`].filter(Boolean).join(", ")}.</p>
           </div>
-        </div>
+        </section>
 
-        <div className="about-main">
-          <p className="para about-bio">
-            {profile.aboutBio}
-          </p>
-
-          <div className="about-sides">
-            <TransitionLink to="/portfolio">
-              <span>3D &amp; Web3D</span>
-              <strong>Product models and interactive scenes for the web.</strong>
-              <em>Spline · Blender · 3ds Max →</em>
-            </TransitionLink>
-            <TransitionLink to="/editorial">
-              <span>Social &amp; editorial</span>
-              <strong>Six years of covers, thumbnails and posts for pop-culture publishers.</strong>
-              <em>FandomWire · Animated Times →</em>
-            </TransitionLink>
-            <TransitionLink className="about-sketches" to="/sketches">
-              <span>Sketchbook</span>
-              <strong>Film posters, character studies, pencil and ink.</strong>
-              <em>Photoshop · graphite · ink →</em>
-            </TransitionLink>
-          </div>
-
-          <div className="about-experience">
-            <h2>Experience</h2>
-            <ol>
-              {timeline.map((t) => (
-                <li key={t.org + t.years} className={`about-exp-${t.side}`}>
-                  <span className="about-exp-years">{t.years}</span>
-                  <div>
-                    <strong>{t.role}</strong> <span className="about-exp-org">· {t.org}</span>
-                    {t.note && <p>{t.note}</p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="about-skills">
-            {profile.skills.map((skill) => <span key={skill}>{skill}</span>)}
-          </div>
-
-          <div className="about-faq">
-            <h2>Quick answers</h2>
-            {faq.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
+        <section className="ab-row" aria-labelledby="ab-work">
+          <h2 id="ab-work">Experience</h2>
+          <ol className="ab-jobs">
+            {(profile.experience || []).map((job) => (
+              <li key={job.org + job.years}>
+                <span>{job.years}</span>
+                <div><h3>{job.org}</h3><p>{job.role}</p>{job.note && <p className="ab-note">{job.note}</p>}</div>
+              </li>
             ))}
-          </div>
+          </ol>
+        </section>
 
-          <div className="case-studies">
-            <h2>More work</h2>
-            {(profile.caseStudies || caseStudies).map((c) => (
-              <a key={c.url} href={c.url} target="_blank" rel="noreferrer">
-                <span>{c.title}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
+        <section className="ab-row" aria-labelledby="ab-tools">
+          <h2 id="ab-tools">Tools</h2>
+          <p className="ab-tools">{(profile.skills || []).join(", ")}</p>
+        </section>
 
-          <div className="detail-actions">
-            <a
-              className="cta"
-              href={profile.contraUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Message Ashvini on Contra
-            </a>
-            <a
-              className="cta cta-outline"
-              href={profile.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Instagram
-            </a>
-            <a
-              className="cta cta-outline"
-              href={profile.splineUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Spline Community
-            </a>
-          </div>
-        </div>
-      </div>
+        <section className="ab-row" aria-labelledby="ab-more">
+          <h2 id="ab-more">More on Contra</h2>
+          <ul className="ab-links">
+            {(profile.caseStudies || caseStudies).map((study) => <li key={study.url}><a href={study.url} target="_blank" rel="noreferrer">{study.title}</a></li>)}
+          </ul>
+        </section>
+
+        {profile.faq?.length > 0 && (
+          <section className="ab-row" aria-labelledby="ab-faq">
+            <h2 id="ab-faq">Questions</h2>
+            <div className="ab-faq">{profile.faq.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+          </section>
+        )}
+
+        <section className="ab-row ab-contact" aria-labelledby="ab-contact">
+          <h2 id="ab-contact">Contact</h2>
+          <ul>{contacts.map(([label, url]) => <li key={label}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}</ul>
+        </section>
+        <nav className="ab-next" aria-label="See the work">
+          <TransitionLink to="/portfolio">3D</TransitionLink><TransitionLink to="/editorial">Social</TransitionLink><TransitionLink to="/sketches">Sketches</TransitionLink>
+        </nav>
+      </main>
     </>
   );
 }
-
-export default About;

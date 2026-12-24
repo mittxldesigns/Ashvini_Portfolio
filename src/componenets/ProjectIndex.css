@@ -1,0 +1,23 @@
+.px { position: fixed; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; padding: 96px clamp(16px, 1.7vw, 28px) 110px; background: #0e0e0e; color: #fff; }
+.px ul { list-style: none; }
+.px li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 20px; padding: 9px 0 11px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); color: inherit; text-decoration: none; }
+.px li img { display: none; }
+.px b { font-size: clamp(20px, 2.1vw, 32px); line-height: 1.12; font-weight: 650; font-stretch: 84%; transition: font-stretch 200ms ease; }
+.px li span { color: #b5b5b2; font-size: 14px; }
+.px a:is(:hover, :focus-visible) b { font-stretch: 104%; }
+.px a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.px-preview { position: sticky; top: 0; height: calc(100vh - 210px); display: grid; place-items: center; }
+.px-preview img { width: min(100%, 520px); aspect-ratio: 1; object-fit: contain; }
+.px .is-sensitive { filter: blur(20px); }
+.view-toggle { position: fixed; z-index: 400; left: 50%; bottom: 20px; display: flex; gap: 2px; padding: 3px; background: #2b2b2b; transform: translateX(-50%); }
+.view-toggle button { padding: 9px 16px; border: 0; background: none; color: #fff; font: 600 14px/1.1 "Archivo", sans-serif; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: #fff; color: #111; }
+.view-toggle button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (max-width: 700px) {
+  .px { display: block; padding-top: 74px; }
+  .px-preview, .px li span { display: none; }
+  .px li a { grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding: 8px 0; }
+  .px li img { display: block; width: 52px; height: 52px; object-fit: contain; }
+  .px b { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .px b { transition: none; } }

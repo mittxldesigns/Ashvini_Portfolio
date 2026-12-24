@@ -103,3 +103,12 @@ Build inside the existing extension (`~/Downloads/linkedin-autoapply/`):
 
 ## Location update (2026-10-04)
 Ashvini now lives in Delhi (not Lucknow). Updated: bot `rules.js` city + `background.js` KB (v1.5.1, commit 8fe9a50), site `faq.js` + `llms.txt`. Site change is committed but NOT deployed (working tree had uncommitted sketchbook WIP); ship it with the next production deploy. School name "The Lucknow Public Collegiate" stays as-is.
+
+## Speed release and redesign checkpoint — 24 December 2026
+- Tanish, 23 Dec 2026: "https://bettercallashvini.com/ fix it improve it push it no bugs no 404s incredible load times", then "improve the designs, deslopify, 10000x better design and functionality and backend properly done reference based winning sites".
+- LIVE: `14e5a3b` on `main` and `fix/speed-and-bugs`. Pages deployment `35c9b4c2`, Worker version `7fedba9a-e394-47e2-b687-51517f1914c7`. Edge cache, on-demand galleries, 404 page, screen-sized uploads (R2 key `<id>/display-v1`), self-hosted fonts.
+- Roll back the live release: Pages dashboard > deployment `c7018d39` > Rollback, and `npx wrangler rollback 0c2f506f-cf81-44f8-843f-7747bf91e1c4` in `backend/`. Do both: the older frontend cannot read the newer Worker's deferred galleries.
+- PREVIEW ONLY, waiting for Tanish's approval: branch `design/three-materials`. Home is one name across three materials (dark studio, grey artboard canvas, paper); social archive with filters and Wall / Feed / List; 3D list view; new About. Sketchbook layout unchanged.
+- Pages first, then the Worker, always together (see README, Releasing).
+- Builds and browser tests ran on the PC: `H:\mac-offload-work\ashvini` (clone) and `H:\mac-offload-work\ashvini-qa` (capture and interaction scripts).
+- Published content (D1) still says Lucknow in the FAQ; the repository says Delhi. Only an edit in `/admin` changes the live text.

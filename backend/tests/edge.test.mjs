@@ -51,7 +51,7 @@ test("pages carry only the gallery they show and list the rest as deferred", asy
   assert.deepEqual(editorial.deferred,["sketches"]); assert.equal(editorial.editorial[0].title,"Archive post");
 });
 test("home HTML uses the app's own first-screen markup", async () => {
-  const html = await (await get("/")).text(); assert.match(html,/class="boot-shell"/); assert.match(html,/About Test →/); assert.ok(!html.includes("seo-shell"));
+  const html = await (await get("/")).text(); assert.match(html,/<main class="hm">/); assert.match(html,/<h1>Test Owner<\/h1>/); assert.match(html,/1 posts/); assert.ok(!html.includes("seo-shell")); assert.equal(embedded(html).home.coverCount,1);
 });
 test("content by revision is complete and an old revision is never stored", async () => {
   const current = await get("/api/portfolio?v=1"); assert.equal(current.status,200); assert.equal((await current.json()).editorial.length,1);
