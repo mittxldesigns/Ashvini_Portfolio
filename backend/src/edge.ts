@@ -72,7 +72,7 @@ export async function cachedFile(env: Env, defer: Defer | undefined, request: Re
     return toClient(hit,"HIT");
   }
   const response = await load();
-  const cacheable = response.status === 200 && /^public\b.*\bimmutable\b/.test(response.headers.get("Cache-Control") || "") && Number(response.headers.get("Content-Length") || 0) <= MAX_STORED_BYTES;
+  const cacheable = response.status === 200 && /^public\b.*\b(immutable|stale-while-revalidate)\b/.test(response.headers.get("Cache-Control") || "") && Number(response.headers.get("Content-Length") || 0) <= MAX_STORED_BYTES;
   if (!cacheable) return response;
   defer(store().put(key,toStore(response.clone(),seconds)).catch(() => undefined));
   return response;

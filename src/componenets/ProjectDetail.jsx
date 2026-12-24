@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import HeaderNav from "./HeaderNav.jsx";
 import ProjectStrip from "./ProjectStrip.jsx";
-import LiveScene from "./LiveScene.jsx";
+import LiveModel from "./LiveModel.jsx";
 import TransitionLink from "./TransitionLink.jsx";
 import ArtworkWarning from "./ArtworkWarning.jsx";
 import SketchLightboxImage from "./SketchLightboxImage.jsx";
 import { getSiteProfile } from "../data/siteProfile.js";
-import { defaultProjectView, parseSplineLink } from "../lib/splineLink.js";
+import { defaultProjectView, modelFor } from "../data/models.js";
 import "./SplineLinkField.css";
 import dnaHelixFull from "../assets/work/dna-helix-full.png";
 import {
@@ -25,6 +25,8 @@ import {
 } from "../lib/viewTransition.js";
 
 const pad = (n) => String(n).padStart(2, "0");
+
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ""; } };
 
 const linkLabel = (url) =>
   url.includes("community.spline.design")
@@ -95,7 +97,7 @@ export default function ProjectDetail() {
     if (!stage || !window.matchMedia("(hover: hover)").matches) return;
     let raf = 0;
     const onMove = (e) => {
-      if (stage.querySelector("video")) {
+      if (stage.querySelector("video, .is-live")) {
         stage.style.setProperty("--ry", "0deg"); stage.style.setProperty("--rx", "0deg"); return;
       }
       const r = stage.getBoundingClientRect();
@@ -138,12 +140,15 @@ export default function ProjectDetail() {
   const frames = project.frames || [];
   const frameIndex = frameSelection.projectId === project.id ? frameSelection.index : 0;
   const frame = frames[frameIndex];
-  const sceneUrl = parseSplineLink(project.splineScene).url;
-  const view = sceneUrl ? (viewSelection.projectId === project.id ? viewSelection.view : defaultProjectView(project)) : "media";
+  const model = modelFor(project);
+  const view = model ? (viewSelection.projectId === project.id ? viewSelection.view : defaultProjectView(project)) : "media";
   const interactive = view === "interactive";
   const renderedFrame = interactive && frame?.mediaType === "video"
     ? { ...frame, mediaType: "image", video: null, full: frame.poster || frame.thumbWebp || project.thumbWebp }
     : frame;
+  // The model is right here, so links that only open it on another site are left out.
+  const elsewhere = (url) => url && !(model && /(^|\.)spline\.design$/.test(hostOf(url)));
+  const links = [project.externalLink && { url: project.externalLink, label: linkLabel(project.externalLink) }, ...project.extraLinks].filter((link) => link && elsewhere(link.url));
   const isCaseStudy = project.roles.length > 0;
   const isDna = project.slug === "dna-helix";
   const meta = [
@@ -193,7 +198,7 @@ export default function ProjectDetail() {
             </dl>
           )}
 
-          {sceneUrl && frames.length > 0 && <nav className="project-view-modes" aria-label="Project view">
+          {model && frames.length > 0 && <nav className="project-view-modes" aria-label="Project view">
             <button type="button" aria-pressed={interactive} onClick={() => setViewSelection({ projectId: project.id, view: "interactive" })}>Interactive 3D</button>
             <button type="button" aria-pressed={!interactive} onClick={() => setViewSelection({ projectId: project.id, view: "media" })}>Renders &amp; video</button>
           </nav>}
@@ -209,25 +214,20 @@ export default function ProjectDetail() {
               rel="noreferrer"
               aria-label="Message Ashvini about a project on Contra"
             >
-              Message Ashvini <span aria-hidden="true">↗</span>
+              Message Ashvini <span aria-hidden="true">↗︎</span>
             </a>
           </div>
 
-          {(project.externalLink || project.extraLinks.length > 0 || isCaseStudy) && (
+          {(links.length > 0 || isCaseStudy) && (
             <div className="project-links reveal" style={{ "--d": "260ms" }}>
-              {project.externalLink && (
-                <a href={project.externalLink} target="_blank" rel="noreferrer">
-                  {linkLabel(project.externalLink)} <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {project.extraLinks.map((link) => (
+              {links.map((link) => (
                 <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                  {link.label} <span aria-hidden="true">↗</span>
+                  {link.label} <span aria-hidden="true">↗︎</span>
                 </a>
               ))}
               {isCaseStudy && (
                 <a href={project.contraUrl} target="_blank" rel="noreferrer">
-                  See this work on Contra <span aria-hidden="true">↗</span>
+                  See this work on Contra <span aria-hidden="true">↗︎</span>
                 </a>
               )}
             </div>
@@ -288,11 +288,7 @@ export default function ProjectDetail() {
                 </>
               )}
             </div>
-            {interactive && <LiveScene
-              key={project.id}
-              url={sceneUrl}
-              onLive={onLive}
-            />}
+            {interactive && <LiveModel key={project.id} url={model} title={project.title} onLive={onLive} />}
           </div>
         </div>
       </div>

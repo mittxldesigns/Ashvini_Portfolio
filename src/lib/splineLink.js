@@ -16,12 +16,6 @@ export function parseSplineLink(value) {
   return { valid: false, url: "", error: "Copy the scene.splinecode URL from Spline’s Export → Code → Vanilla JS panel." };
 }
 
-export function defaultProjectView(project) {
-  const scene = parseSplineLink(project?.splineScene);
-  const coverType = project?.frames?.[0]?.mediaType || project?.mediaType;
-  return scene.url && coverType !== "video" ? "interactive" : "media";
-}
-
 export async function verifySplineScene(value, { fetchImpl = globalThis.fetch, signal, timeoutMs = 8000 } = {}) {
   const parsed = parseSplineLink(value);
   if (!parsed.valid || !parsed.url) return { ok: false, error: parsed.error || "Paste a scene URL first." };

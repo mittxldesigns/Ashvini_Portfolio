@@ -816,52 +816,12 @@ p {
   transform: none;
 }
 
-.project-live-loading {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(10, 10, 10, 0.55);
-  color: rgba(255, 255, 255, 0.85);
-  font: 500 11px/1 "Archivo", sans-serif;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
 
-.project-live-loading.is-on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  transition-delay: 0.4s;
-}
 
-.project-live-loading-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: project-live-pulse 1s ease-in-out infinite;
-}
 
-@keyframes project-live-pulse {
-  0%, 100% { opacity: 0.3; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1); }
-}
 
-.project-live--dna {
-  transform: translate(5%, 20%) rotate(90deg) scale(1.43);
-}
 
-.project-hero.is-live .project-live--dna {
-  transform: translate(5%, 20%) rotate(90deg) scale(1.43);
-}
-
+.project-hero.is-live 
 .project-hero-full {
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -877,13 +837,6 @@ p {
 
 /* Tablet / phone: hero on top, details below, strip along the bottom edge */
 @media (max-width: 900px) {
-  .project-hero.is-live .project-hero-motion {
-    opacity: 1;
-  }
-
-  .project-live {
-    display: none !important;
-  }
 
   .project {
     display: flex;

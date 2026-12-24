@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { isOutdated } from "../lib/freshness.js";
 import { withViewTransition } from "../lib/viewTransition.js";
 
 // <a> that navigates inside a View Transition; modified clicks (new tab,
@@ -10,6 +11,7 @@ export default function TransitionLink({ to, kind = "page", onBeforeNavigate, be
   const onClick = (e) => {
     if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (isOutdated()) return; // A normal page load brings the newly published version.
     e.preventDefault();
     const target = new URL(to, window.location.href);
     if (target.pathname === pathname && target.search === search && target.hash === hash) return;

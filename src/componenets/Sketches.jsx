@@ -198,7 +198,7 @@ function Sketches({ loaderPreview = false }) {
               </p>
               <div className="sk-actions">
                 <button type="button" className="sk-btn" onClick={() => scrollTo("sk-posters")}>flip through ↓</button>
-                <a className="sk-btn sk-btn-alt" href={profile.contraUrl || CONTRA_PROFILE} target="_blank" rel="noreferrer">commission a piece ↗</a>
+                <a className="sk-btn sk-btn-alt" href={profile.contraUrl || CONTRA_PROFILE} target="_blank" rel="noreferrer">commission a piece ↗︎</a>
               </div>
               <ul className="sk-margin-notes sk-pencil-hand" aria-label="Quick facts">
                 <li>2017: first sketch (Deadpool, obviously)</li>
@@ -297,8 +297,8 @@ function Sketches({ loaderPreview = false }) {
           <h2 className="sk-h2"><Cutout text="WANT ONE" size={0.7} seed={57} /></h2>
           <p className="sk-pencil-hand sk-close-note">{profile.sketchesClosingNote}</p>
           <div className="sk-actions sk-actions-center">
-            <a className="sk-btn" href={profile.contraUrl || CONTRA_PROFILE} target="_blank" rel="noreferrer">commission a piece ↗</a>
-            <a className="sk-btn sk-btn-alt" href={profile.instagramUrl} target="_blank" rel="noreferrer">@ashvini_kmr ↗</a>
+            <a className="sk-btn" href={profile.contraUrl || CONTRA_PROFILE} target="_blank" rel="noreferrer">commission a piece ↗︎</a>
+            <a className="sk-btn sk-btn-alt" href={profile.instagramUrl} target="_blank" rel="noreferrer">@ashvini_kmr ↗︎</a>
           </div>
           <p className="sk-type sk-other">
             other sides of me: <TransitionLink to="/portfolio">3d &amp; web3d</TransitionLink> · <TransitionLink to="/editorial">social &amp; editorial</TransitionLink>
@@ -332,7 +332,7 @@ function Sketches({ loaderPreview = false }) {
               <p className="sk-type sk-lb-medium">{item.medium}</p>
 
               {(frame.mediaNote || item.mediaNote) && <p className="sk-type">{frame.mediaNote || item.mediaNote}</p>}
-              {(frame.url || item.url) && <a className="sk-type" href={frame.url || item.url} target="_blank" rel="noreferrer">on instagram ↗</a>}
+              {(frame.url || item.url) && <a className="sk-type" href={frame.url || item.url} target="_blank" rel="noreferrer">on instagram ↗︎</a>}
             </div>
             <div className="sk-lightbox-nav">
                 <button type="button" onClick={() => step(-1)} aria-label="Previous">←</button>

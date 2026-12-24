@@ -107,7 +107,7 @@ function portfolioShell() {
   const links = pieces.filter((piece) => !sensitive(piece)).map((piece, index) =>
     `<li><a href="/portfolio/${piece.id}"><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(piece.title)}</a></li>`,
   ).join("");
-  return `<main class="seo-shell"><a class="seo-home-link" href="/">${escapeHtml(personName)}</a><h1>Selected 3D work</h1><p>Product models, interactive scenes, and motion studies.</p><nav aria-label="Projects"><ol class="seo-project-list">${links}</ol></nav><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗</a></main>`;
+  return `<main class="seo-shell"><a class="seo-home-link" href="/">${escapeHtml(personName)}</a><h1>Selected 3D work</h1><p>Product models, interactive scenes, and motion studies.</p><nav aria-label="Projects"><ol class="seo-project-list">${links}</ol></nav><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗︎</a></main>`;
 }
 
 function projectShell(page, index, image) {
@@ -115,13 +115,13 @@ function projectShell(page, index, image) {
   const previous = (index - 1 + pieces.length) % pieces.length;
   const next = (index + 1) % pieces.length;
   const imageClass = page.project.slug === "dna-helix" ? ' class="seo-project-image--dna"' : "";
-  return `<main class="seo-shell seo-project"><div class="seo-project-copy"><a class="seo-home-link" href="/portfolio">← All work</a><p class="seo-number">${String(index + 1).padStart(2, "0")} / ${pieces.length}</p><h1>${escapeHtml(page.project.title)}</h1><p>${escapeHtml(page.project.description)}</p><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗</a><nav aria-label="Other projects"><a href="/portfolio/${pieces[previous].id}">← ${escapeHtml(pieces[previous].title)}</a><a href="/portfolio/${pieces[next].id}">${escapeHtml(pieces[next].title)} →</a></nav></div><img${imageClass} src="${escapeHtml(image.replace(SITE_URL, ""))}" alt="${escapeHtml(page.project.title)}" /></main>`;
+  return `<main class="seo-shell seo-project"><div class="seo-project-copy"><a class="seo-home-link" href="/portfolio">← All work</a><p class="seo-number">${String(index + 1).padStart(2, "0")} / ${pieces.length}</p><h1>${escapeHtml(page.project.title)}</h1><p>${escapeHtml(page.project.description)}</p><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗︎</a><nav aria-label="Other projects"><a href="/portfolio/${pieces[previous].id}">← ${escapeHtml(pieces[previous].title)}</a><a href="/portfolio/${pieces[next].id}">${escapeHtml(pieces[next].title)} →</a></nav></div><img${imageClass} src="${escapeHtml(image.replace(SITE_URL, ""))}" alt="${escapeHtml(page.project.title)}" /></main>`;
 }
 
 function aboutShell() {
   const exp = (profile.experience || []).map((t) => `<li>${escapeHtml(t.years)}: ${escapeHtml(t.role)}, ${escapeHtml(t.org)}${t.note ? `. ${escapeHtml(t.note)}` : ""}</li>`).join("");
   const qa = (profile.faq || []).map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`).join("");
-  return `<main class="seo-shell"><a class="seo-home-link" href="/portfolio">← Selected work</a><h1>About ${escapeHtml(personName)}</h1><p>${escapeHtml(profile.aboutBio)}</p><h2>Experience</h2><ul>${exp}</ul>${qa ? `<h2>Quick answers</h2>${qa}` : ""}<nav><a href="/portfolio">3D &amp; Web3D work</a> · <a href="/editorial">Social &amp; editorial work</a></nav><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗</a></main>`;
+  return `<main class="seo-shell"><a class="seo-home-link" href="/portfolio">← Selected work</a><h1>About ${escapeHtml(personName)}</h1><p>${escapeHtml(profile.aboutBio)}</p><h2>Experience</h2><ul>${exp}</ul>${qa ? `<h2>Quick answers</h2>${qa}` : ""}<nav><a href="/portfolio">3D &amp; Web3D work</a> · <a href="/editorial">Social &amp; editorial work</a></nav><a class="seo-contact" href="${escapeHtml(contactUrl)}">Message ${escapeHtml(firstName)} about a project ↗︎</a></main>`;
 }
 
 function editorialShell() {
@@ -142,7 +142,7 @@ function sketchesShell() {
       .map((s) => `<li>${artworkLink(s, "/sketches")} (${escapeHtml(s.medium)}, ${escapeHtml(s.year)}): ${escapeHtml(s.note)}</li>`).join("");
     return `<h2>${escapeHtml(c.label)}</h2><p>${escapeHtml(c.blurb)}</p><ul>${items}</ul>`;
   }).join("");
-  return `<main class="seo-shell"><a class="seo-home-link" href="/">${escapeHtml(personName)}</a><h1>Sketchbook: the artist side of ${escapeHtml(personName)}</h1><p>${escapeHtml(profile.sketchesKicker)}</p><p>${escapeHtml(profile.sketchesIntro)}</p>${chapters}<p>${escapeHtml(profile.sketchesClosingNote)}</p><a class="seo-contact" href="${escapeHtml(contactUrl)}">Commission a piece ↗</a></main>`;
+  return `<main class="seo-shell"><a class="seo-home-link" href="/">${escapeHtml(personName)}</a><h1>Sketchbook: the artist side of ${escapeHtml(personName)}</h1><p>${escapeHtml(profile.sketchesKicker)}</p><p>${escapeHtml(profile.sketchesIntro)}</p>${chapters}<p>${escapeHtml(profile.sketchesClosingNote)}</p><a class="seo-contact" href="${escapeHtml(contactUrl)}">Commission a piece ↗︎</a></main>`;
 }
 
 function notFoundShell() {

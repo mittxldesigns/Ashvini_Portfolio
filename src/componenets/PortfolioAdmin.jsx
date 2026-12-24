@@ -269,7 +269,7 @@ export default function PortfolioAdmin({ initialContent = EMPTY }) {
     <header className="cms-header">
       <div className="cms-header-main"><a className="cms-brand" href="/" target="_blank" rel="noreferrer">Ashvini</a><div><h1 className="cms-heading">Your studio</h1><p className="cms-status" role="status">{!loaded ? "Loading your saved work…" : dirty ? "Unsaved changes" : revision !== publishedRevision ? "Draft saved · ready to publish" : "Everything is live"}</p></div></div>
       <div className="cms-actions">
-        <a className="cms-view-site" href="/" target="_blank" rel="noreferrer">View website ↗</a>
+        <a className="cms-view-site" href="/" target="_blank" rel="noreferrer">View website ↗︎</a>
         <button disabled={!!busy || !loaded} onClick={refine}>Refine with AI</button>
         <button disabled={!!busy || !dirty || !loaded} onClick={() => run("Saving draft…", async () => { await save(); setNotice("Draft saved. Publish when you’re ready."); })}>Save draft</button>
         <button className="cms-primary" disabled={!!busy || !loaded || (!dirty && revision === publishedRevision)} onClick={() => publishRef.current?.showModal()}>Publish</button>

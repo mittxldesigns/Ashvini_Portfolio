@@ -24,6 +24,13 @@ export default {
           return json(content,current ? 200 : 409,current ? {"Cache-Control":"public, max-age=60"} : {});
         });
       }
+      if (path === "/api/revision" && request.method === "GET") {
+        const row = await env.DB.prepare(`SELECT published_revision FROM cms_state WHERE id=1`).first<{published_revision:number|null}>();
+        const revision = row?.published_revision ?? null, have = Number(new URL(request.url).searchParams.get("have"));
+        // This visitor was served an older version here, so drop it before they load again.
+        if (revision !== null && Number.isSafeInteger(have) && have < revision) { const live = await published(env); if (live) await forgetPages(env,pagePaths(live)); }
+        return json({revision});
+      }
       if (path.startsWith("/api/helper/")) return await helperRoute(env,request,path.slice(12));
       if (path.startsWith("/api/auth/")) return await authRoute(env,request,path.slice(10));
       if (path.startsWith("/api/admin/")) {
@@ -66,7 +73,7 @@ export default {
       if (media && ["GET","HEAD"].includes(request.method)) return await cachedFile(env,defer,request,() => media[2] === "display" ? serveDisplay(env,request,media[1]) : serveMedia(env,request,media[1],media[2]));
       if (String(env.PROXY_ENABLED) === "true" && ["GET","HEAD"].includes(request.method)) {
         // Build output has content hashes in its names, so a day at the edge can never be out of date.
-        if (["/assets/","/fonts/","/media/stickers/"].some((folder) => path.startsWith(folder))) return await cachedFile(env,defer,request,() => proxy(env,request),86400);
+        if (["/assets/","/fonts/","/media/stickers/","/scenes/","/cutout/"].some((folder) => path.startsWith(folder))) return await cachedFile(env,defer,request,() => proxy(env,request),86400);
         return await proxy(env,request,defer);
       }
       throw new HttpError(404,"not_found","This page was not found.");

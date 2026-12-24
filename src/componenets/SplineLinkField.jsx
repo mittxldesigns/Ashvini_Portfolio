@@ -32,10 +32,9 @@ export default function SplineLinkField({ value, onChange, disabled = false }) {
         placeholder="Paste the copied .splinecode URL" aria-invalid={!parsed.valid || undefined} aria-describedby={`${id}-help ${id}-status`} />
     </label>
     <div id={`${id}-help`} className="spline-link-help">
-      <p>In Spline, open your scene and choose <strong>Export → Code → Vanilla JS</strong>. Paste the copied code or its URL ending in <code>scene.splinecode</code>.</p>
-      <p>Community links, editor links and iframe HTML belong outside this field.</p>
-      <p>For later scene changes, promote the updated draft to Production in Spline.</p>
-      <a href="https://docs.spline.design/exporting-your-scene/web/exporting-as-code" target="_blank" rel="noreferrer">Spline export guide ↗</a>
+      <p>Live 3D on this site runs on its own viewer. Each model is converted once from its scene and then lives here.</p>
+      <p>To add or change one, choose <strong>Export → Code → Vanilla JS</strong> in Spline and paste the URL ending in <code>scene.splinecode</code>. Your renders and video show until that scene has been converted.</p>
+      <a href="https://docs.spline.design/exporting-your-scene/web/exporting-as-code" target="_blank" rel="noreferrer">Spline export guide ↗︎</a>
     </div>
     <div className="spline-link-actions"><button type="button" disabled={disabled || !parsed.url || current && check.state === "checking"} onClick={verify}>Check scene link</button>
       <p id={`${id}-status`} role="status" aria-live="polite" className={!parsed.valid || current && check.state === "error" ? "spline-link-error" : ""}>

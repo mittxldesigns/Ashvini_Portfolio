@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseSplineLink, verifySplineScene, defaultProjectView } from "../src/lib/splineLink.js";
+import { parseSplineLink, verifySplineScene } from "../src/lib/splineLink.js";
+import { defaultProjectView, modelFor } from "../src/data/models.js";
+import { existsSync } from "node:fs";
+import { SCENES } from "../scripts/scenes/scenes.mjs";
 
 const URL = "https://prod.spline.design/jXEeiYImnNo-xkP9/scene.splinecode";
 
@@ -36,6 +39,14 @@ test("image-cover projects default to 3D while video-cover projects keep playbac
   assert.equal(defaultProjectView({ splineScene: URL, frames: [{ mediaType: "video" }] }), "media");
   assert.equal(defaultProjectView({ splineScene: null, frames: [{ mediaType: "image" }] }), "media");
   assert.equal(defaultProjectView({ splineScene: "https://my.spline.design/example" }), "media");
+});
+
+test("models belong to one exact scene, and every one has its files on this site", () => {
+  assert.equal(modelFor({ slug: "x", splineScene: URL }), "/scenes/nothing-headphones");
+  assert.equal(modelFor({ slug: "x", splineScene: "https://prod.spline.design/brand-new-scene/scene.splinecode" }), null);
+  assert.equal(modelFor({ slug: "new-work-6e16d93f" }), "/scenes/earth");
+  assert.equal(modelFor(undefined), null);
+  for (const { slug } of Object.values(SCENES)) for (const type of ["json", "bin"]) assert.ok(existsSync(`public/scenes/${slug}.${type}`), `${slug}.${type}`);
 });
 
 test("invalid links never cause a network request", async () => {

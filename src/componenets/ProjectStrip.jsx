@@ -294,7 +294,7 @@ export default function ProjectStrip({ activeId, onSelect }) {
               <source srcSet={preview.heroAvif} type="image/avif" />
               <img src={displayImage(preview.heroWebp)} alt="" decoding="async" />
             </picture>
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">↗︎</span>
           </div>
           <div className="strip-preview-copy">
             <h3>{preview.title}</h3>

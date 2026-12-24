@@ -93,3 +93,10 @@ test("changes appear after the background refresh", async () => {
   await (await get("/portfolio")).text(); await settle(); await publishDirectly(content(2,"Second title"));
   assert.match(await (await get("/portfolio")).text(),/First title/);
 });
+test("a visitor holding an old version clears it, so their next load is current", async () => {
+  await publishDirectly(content(3,"Third title")); await (await get("/api/revision?have=1")).text(); await (await get("/portfolio/1")).text(); await settle(); await publishDirectly(content(4,"Fourth title"));
+  assert.match(await (await get("/portfolio/1")).text(),/Third title/);
+  const same = await get("/api/revision?have=4"); assert.equal(same.headers.get("Cache-Control"),"no-store"); assert.deepEqual(await same.json(),{revision:4});
+  assert.deepEqual(await (await get("/api/revision?have=3")).json(),{revision:4});
+  assert.match(await (await get("/portfolio/1")).text(),/Fourth title/);
+});

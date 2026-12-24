@@ -114,3 +114,9 @@ Ashvini now lives in Delhi (not Lucknow). Updated: bot `rules.js` city + `backgr
 - Pages first, then the Worker, always together (see README, Releasing).
 - Builds and browser tests ran on the PC: `H:\mac-offload-work\ashvini` (clone) and `H:\mac-offload-work\ashvini-qa` (capture and interaction scripts).
 - Published content (D1) still says Lucknow in the FAQ; the repository says Delhi. Only an edit in `/admin` changes the live text.
+
+## Own 3D viewer (in progress) — 24 December 2026
+- Tanish: "spline se saara kaam utha le, shift krle khud pe khud se so that we're not dependent on spline at all".
+- Models are extracted once from Ashvini's own published scenes and shown by `src/lib/viewer/` (Three.js). Files live in `public/scenes/<slug>.json` + `.bin`. Tools: `scripts/scenes/`. Settings per model: `scripts/scenes/scenes.mjs`.
+- Every published scene carries Spline's "Built with Spline" badge, which the old site code hid (a paid feature). The new viewer does not use Spline's player at all.
+- Missing originals are in Ashvini's own Spline workspace (`kumarak9335`), open in the desktop app. Realistic Earth is project 19; its old export link no longer exists.
