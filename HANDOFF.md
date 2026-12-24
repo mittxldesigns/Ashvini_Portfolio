@@ -126,7 +126,7 @@ Ashvini now lives in Delhi (not Lucknow). Updated: bot `rules.js` city + `backgr
 - Still images only, because no 3D original was found in the Zamn Studios or MittxlDesigns workspaces or in what is shared with them: HeyGen (9), Split Prism (14), Patek showcase (16), Hyundai (17), Batmobile (21). Ashvini's own workspace in the desktop app was not searched for them.
 - Original scene exports and extracted data are kept outside the repository in `~/Documents/AI Websites/ashvini-scene-sources/`.
 - Exports created in Ashvini's Spline files: Earth `3IC5GboABqxgoVMs`, TM4 `AgshiXfuwbdDhm95`, CMF white `9aGxwiTdKKd0ck5B`. The site does not need them online.
-- `src/componenets/LiveScene.jsx` (the old Spline player) is unused. Kept until Tanish says to delete it.
+- `src/componenets/LiveScene.jsx` (the old Spline player) was deleted on 24 December 2026 at Tanish's request. It is in git history at `b12ca09`.
 
 ## Publishing and Safari — 24 December 2026
 - Each visit asks `/api/revision` once; if the page is older than what is published it clears that location's copy and reloads once. It never reloads under someone who is already using the page (`src/lib/freshness.js`).
