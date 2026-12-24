@@ -16,3 +16,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /cutout/*
   Cache-Control: public, max-age=31536000, immutable
+# Cloudflare only compresses types on its list, and plain binary is not one. This halves model downloads.
+/scenes/*.bin
+  ! Content-Type
+  Content-Type: application/x-protobuf

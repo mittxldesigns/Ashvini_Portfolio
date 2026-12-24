@@ -8,14 +8,14 @@ const BACKGROUND = 0x0e0e0e; // The page's own colour, so the model has no visib
 const IDLE_MS = 20_000;
 
 /**
- * Shows one of the site's own 3D models. Files come from /scenes on this domain.
+ * Shows one of the site's own 3D models. `files` resolves to its description and its geometry.
  * Drag turns the model, and hover, press, click and scroll play what the artist built in.
  */
-export async function openModel(canvas, url, { still = false, touch = false, signal, onIdle } = {}) {
-  const get = async (path, type) => { const response = await fetch(path, { signal }); if (!response.ok) throw new Error(`Model file unavailable (${response.status}).`); return response[type](); };
-  const [meta, buffer] = await Promise.all([get(`${url}.json`, "json"), get(`${url}.bin`, "arrayBuffer")]);
+export async function openModel(canvas, files, { still = false, touch = false, signal, onIdle } = {}) {
+  const [meta, buffer] = await files;
   const world = await buildScene(meta, new Uint8Array(buffer));
-  if (signal?.aborted) { world.dispose(); throw new DOMException("Closed", "AbortError"); }
+  // The page can drop the canvas a moment before it says so.
+  if (signal?.aborted || !canvas.isConnected) { world.dispose(); throw new DOMException("Closed", "AbortError"); }
 
   const { post = {} } = meta.page, on = (name) => post.enabled !== false && post[name]?.enabled;
   // Effects smooth edges in their own buffer. Without them the model draws straight to the canvas, which has to do it.
@@ -67,6 +67,7 @@ export async function openModel(canvas, url, { still = false, touch = false, sig
     base.zoom = (meta.margin ?? (tall ? 0.86 : 0.8)) * Math.min(width / extent.x, height / extent.y);
   };
   const resize = () => {
+    if (!canvas.isConnected) return;
     const box = canvas.parentElement.getBoundingClientRect(), w = Math.round(canvas.clientWidth || box.width), h = Math.round(canvas.clientHeight || box.height);
     if (!w || !h || (w === width && h === height)) return;
     width = w; height = h;
@@ -139,7 +140,7 @@ export async function openModel(canvas, url, { still = false, touch = false, sig
   };
   const leave = () => { if (hovered) { motion.hover(hovered, false); hovered = null; wake(); } };
   const setScroll = (value) => { scrollTo = MathUtils.clamp(value, 0, 1); lastInput = performance.now(); wake(); };
-  const wheel = (event) => { if (!motion.scrollable || event.ctrlKey) return; event.preventDefault(); setScroll(scrollTo + event.deltaY * (event.deltaMode === 1 ? 16 : 1) / 1400); };
+  const wheel = (event) => { if (!motion.scrollable || event.ctrlKey) return; event.preventDefault(); setScroll(scrollTo + event.deltaY * (event.deltaMode === 1 ? 16 : 1) / 1400); api.onScroll?.(scrollTo); };
   const key = (event) => { const step = { ArrowLeft: -0.22, ArrowRight: 0.22 }[event.key]; if (!step || document.activeElement !== canvas) return; event.preventDefault(); event.stopPropagation(); turn.vx = step * 0.35; lastInput = performance.now(); wake(); };
   canvas.addEventListener("pointermove", move); canvas.addEventListener("pointerdown", down); canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release); canvas.addEventListener("pointerleave", leave); canvas.addEventListener("wheel", wheel, { passive: false }); canvas.addEventListener("keydown", key);
 
@@ -151,7 +152,7 @@ export async function openModel(canvas, url, { still = false, touch = false, sig
     const resting = now - lastInput > IDLE_MS;
     let busy = resting ? false : motion.advance(ms);
     if (!drag) { const decay = 0.9 ** (ms / 16.7); if (Math.abs(turn.vx) + Math.abs(turn.vy) > 0.0004) { turn.yaw += turn.vx; turn.pitch = MathUtils.clamp(turn.pitch + turn.vy, -1.35, 1.35); turn.vx *= decay; turn.vy *= decay; busy = true; } else if (spin && !resting) { turn.yaw -= spin * ms / 1000; busy = true; } } else { turn.vx *= 0.8; turn.vy *= 0.8; busy = true; }
-    if (Math.abs(scrollTo - scroll) > 0.0005) { scroll += (scrollTo - scroll) * (1 - 0.86 ** (ms / 16.7)); motion.scroll(scroll); api.onScroll?.(scroll); busy = true; }
+    if (Math.abs(scrollTo - scroll) > 0.0005) { scroll += (scrollTo - scroll) * (1 - 0.86 ** (ms / 16.7)); motion.scroll(scroll); busy = true; }
     aim(); composer.render(ms / 1000);
     if (busy) wake(); else { last = 0; onIdle?.(); }
   };

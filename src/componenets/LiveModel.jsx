@@ -10,6 +10,14 @@ function opensByItself() {
 }
 const idle = () => new Promise((resolve) => ("requestIdleCallback" in window ? requestIdleCallback(resolve, { timeout: 1200 }) : setTimeout(resolve, 200)));
 
+/** Starts with the viewer code still on its way, so a slow connection waits once instead of twice. */
+function loadFiles(url, signal) {
+  const get = async (path, type) => { const response = await fetch(path, { signal }); if (!response.ok) throw new Error(`Model file unavailable (${response.status}).`); return response[type](); };
+  const files = Promise.all([get(`${url}.json`, "json"), get(`${url}.bin`, "arrayBuffer")]);
+  files.catch(() => {}); // Whoever waits for the files reports the problem.
+  return files;
+}
+
 export default function LiveModel({ url, title, onLive }) {
   const canvasRef = useRef(null);
   const modelRef = useRef(null);
@@ -29,15 +37,16 @@ export default function LiveModel({ url, title, onLive }) {
       await transitionsSettled();
       await idle();
       if (signal.aborted) return;
+      const files = loadFiles(url, signal);
       const { openModel } = await import("../lib/viewer/index.js");
-      model = await openModel(canvas, url, { signal, touch: matches("(pointer: coarse)"), still: matches("(prefers-reduced-motion: reduce)") });
+      model = await openModel(canvas, files, { signal, touch: matches("(pointer: coarse)"), still: matches("(prefers-reduced-motion: reduce)") });
       if (signal.aborted) { model.close(); return; }
       modelRef.current = model;
       if (model.scrollable) { setScroll({ value: model.scroll, label: model.scrollLabel }); model.onScroll = (value) => setScroll((current) => ({ ...current, value })); }
       setPhase("live");
       onLive(true);
     })().catch((error) => {
-      if (signal.aborted) return;
+      if (signal.aborted || error?.name === "AbortError") return;
       console.warn("3D model unavailable:", error);
       onLive(false);
       setPhase("failed");

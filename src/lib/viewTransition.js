@@ -81,10 +81,11 @@ export async function withViewTransition(kind, update, before) {
       ]);
     });
   });
+  t.ready.catch(() => {}); // A newer transition may replace this one before it starts.
   settled = t.finished.catch(() => {});
   t.finished.finally(() => {
     running = false;
     if (root.dataset.vt === kind) delete root.dataset.vt;
     clearTempNames();
-  });
+  }).catch(() => {});
 }
